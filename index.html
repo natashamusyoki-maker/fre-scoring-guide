@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F4E Research Review & Scoring Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --f4e-green: #1a5c38;
+    --f4e-green-mid: #2d7a4f;
+    --f4e-green-light: #3d9962;
+    --f4e-green-pale: #e8f4ec;
+    --f4e-gold: #c9a227;
+    --f4e-gold-light: #e8c558;
+    --f4e-gold-pale: #fdf6e3;
+    --f4e-cream: #fafaf7;
+    --f4e-dark: #0f3321;
+    --f4e-mid: #6b7c72;
+    --f4e-border: #d4e4da;
+    --score-1: #c0392b;
+    --score-2: #e67e22;
+    --score-3: #f1c40f;
+    --score-4: #27ae60;
+    --score-5: #1a5c38;
+    --radius: 10px;
+    --shadow: 0 2px 16px rgba(26,92,56,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--f4e-cream);
+    color: var(--f4e-dark);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--f4e-green);
+    color: white;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(201,162,39,0.15);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 20%;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 32px 28px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .logo-mark {
+    width: 48px; height: 48px;
+    background: var(--f4e-gold);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--f4e-dark);
+    flex-shrink: 0;
+    letter-spacing: -0.5px;
+  }
+  .header-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--f4e-gold-light);
+    margin-bottom: 4px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: white;
+    line-height: 1.2;
+  }
+  .header-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .meta-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .meta-field label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+  }
+  .meta-field input {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: white;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    min-width: 160px;
+  }
+  .meta-field input::placeholder { color: rgba(255,255,255,0.4); }
+  .meta-field input:focus { border-color: var(--f4e-gold); }
+
+  /* ── LAYOUT ── */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 32px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ── SCORE SUMMARY BAR ── */
+  .summary-bar {
+    background: white;
+    border: 1px solid var(--f4e-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 12px;
+    z-index: 10;
+  }
+  .total-score-display {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--f4e-green);
+    transition: color 0.3s;
+  }
+  .score-denom {
+    font-size: 18px;
+    color: var(--f4e-mid);
+    font-weight: 300;
+  }
+  .score-progress-wrap {
+    flex: 1;
+    min-width: 180px;
+  }
+  .score-progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--f4e-mid);
+    margin-bottom: 6px;
+  }
+  .score-bar-track {
+    height: 8px;
+    background: var(--f4e-border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--f4e-green);
+    transition: width 0.5s cubic-bezier(.4,0,.2,1), background 0.3s;
+    width: 0%;
+  }
+  .recommendation-badge {
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .rec-pending  { background: #f0f0f0; color: #999; }
+  .rec-reject   { background: #fdecea; color: #c0392b; border: 1.5px solid #f5c6c2; }
+  .rec-revision { background: #fff3e0; color: #e67e22; border: 1.5px solid #ffd59e; }
+  .rec-conditional { background: var(--f4e-gold-pale); color: #8a6a00; border: 1.5px solid #e8c558; }
+  .rec-approve  { background: var(--f4e-green-pale); color: var(--f4e-green); border: 1.5px solid #a8d5b8; }
+
+  /* ── SECTION CARD ── */
+  .section-card {
+    background: white;
+    border: 1px solid var(--f4e-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .section-card:hover { box-shadow: 0 4px 24px rgba(26,92,56,0.12); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--f4e-green-pale);
+    border-bottom: 1px solid var(--f4e-border);
+    cursor: pointer;
+    gap: 12px;
+  }
+  .section-header:hover { background: #dceee3; }
+
+  .section-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+  .section-num {
+    width: 28px; height: 28px;
+    background: var(--f4e-green);
+    color: white;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .section-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--f4e-dark);
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--f4e-mid);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .section-score-chip {
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 700;
+    background: white;
+    border: 1.5px solid var(--f4e-border);
+    color: var(--f4e-mid);
+    transition: all 0.3s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chip-scored { color: var(--f4e-green); border-color: var(--f4e-green-light); }
+
+  .chevron {
+    color: var(--f4e-mid);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+    margin-left: 4px;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  .section-body {
+    display: none;
+    padding: 20px;
+  }
+  .section-body.open { display: block; }
+
+  /* ── SCORE ROW ── */
+  .score-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: start;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f5f2;
+  }
+  .score-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .criterion-label {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--f4e-dark);
+    line-height: 1.4;
+  }
+  .criterion-sub {
+    margin-top: 4px;
+  }
+  .criterion-sub li {
+    font-size: 12px;
+    color: var(--f4e-mid);
+    margin-left: 14px;
+    margin-top: 2px;
+    list-style: disc;
+  }
+
+  /* Star scorer */
+  .star-scorer {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .star-scorer button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    font-size: 20px;
+    line-height: 1;
+    color: #d0dbd5;
+    transition: color 0.15s, transform 0.1s;
+  }
+  .star-scorer button:hover { transform: scale(1.15); }
+  .star-scorer button.active { color: var(--f4e-gold); }
+  .star-scorer button.hover-active { color: var(--f4e-gold-light); }
+
+  /* Notes field */
+  .notes-col {
+    width: 220px;
+    flex-shrink: 0;
+  }
+  .notes-col textarea {
+    width: 100%;
+    height: 56px;
+    border: 1px solid var(--f4e-border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--f4e-dark);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    background: var(--f4e-cream);
+  }
+  .notes-col textarea::placeholder { color: #b0bfb8; }
+  .notes-col textarea:focus { border-color: var(--f4e-green-light); background: white; }
+
+  /* ── SECTION 2: DECISION LOG ── */
+  .section2-card {
+    background: white;
+    border: 1px solid var(--f4e-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .section2-header {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--f4e-dark) 0%, var(--f4e-green) 100%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section2-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: white;
+    font-weight: 600;
+  }
+  .section2-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .log-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--f4e-mid);
+    margin-bottom: 6px;
+  }
+  .log-field textarea, .log-field select, .log-field input {
+    width: 100%;
+    border: 1px solid var(--f4e-border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--f4e-dark);
+    background: var(--f4e-cream);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .log-field textarea { resize: vertical; min-height: 80px; }
+  .log-field textarea:focus, .log-field select:focus, .log-field input:focus {
+    border-color: var(--f4e-green-light);
+    background: white;
+  }
+  .log-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* ── DECISION BLOCK ── */
+  .decision-block {
+    background: var(--f4e-green-pale);
+    border: 1px solid var(--f4e-border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .decision-left { flex: 1; min-width: 200px; }
+  .decision-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--f4e-mid);
+    margin-bottom: 6px;
+  }
+  .decision-select select {
+    font-size: 14px;
+    font-weight: 600;
+    border-color: var(--f4e-green-light);
+    background: white;
+    width: auto;
+  }
+  .score-summary-table {
+    background: white;
+    border: 1px solid var(--f4e-border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 12px;
+    min-width: 280px;
+  }
+  .score-summary-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .score-summary-table th {
+    background: var(--f4e-green);
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .score-summary-table td {
+    padding: 6px 12px;
+    border-bottom: 1px solid #f0f5f2;
+    color: var(--f4e-dark);
+  }
+  .score-summary-table tr:last-child td { border-bottom: none; }
+  .score-summary-table .score-cell {
+    font-weight: 700;
+    text-align: center;
+    width: 40px;
+  }
+  .score-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* ── EXPORT BUTTON ── */
+  .export-bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--f4e-green);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--f4e-dark); }
+  .btn-secondary {
+    background: white;
+    color: var(--f4e-green);
+    border: 1.5px solid var(--f4e-green);
+  }
+  .btn-secondary:hover { background: var(--f4e-green-pale); }
+
+  @media (max-width: 640px) {
+    .main { padding: 16px 12px 48px; }
+    .header-inner { padding: 24px 16px 20px; }
+    .score-row { grid-template-columns: 1fr; }
+    .notes-col { width: 100%; }
+    .log-row-2 { grid-template-columns: 1fr; }
+    .decision-block { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="logo-mark">F4E</div>
+      <div>
+        <div class="header-label">Research Review</div>
+        <h1>External Research Scoring Tool</h1>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="meta-field">
+        <label>Research Title / Study</label>
+        <input type="text" placeholder="Enter study title…" id="studyTitle">
+      </div>
+      <div class="meta-field">
+        <label>Submitting Partner / PI</label>
+        <input type="text" placeholder="Organisation or PI name…" id="partnerName">
+      </div>
+      <div class="meta-field">
+        <label>Reviewer</label>
+        <input type="text" placeholder="Your name…" id="reviewerName">
+      </div>
+      <div class="meta-field">
+        <label>Date</label>
+        <input type="date" id="reviewDate">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- STICKY SUMMARY BAR -->
+  <div class="summary-bar">
+    <div class="total-score-display">
+      <span class="score-num" id="totalDisplay">0</span>
+      <span class="score-denom">&nbsp;/ 50</span>
+    </div>
+    <div class="score-progress-wrap">
+      <div class="score-progress-label">
+        <span>Overall Score</span>
+        <span id="pctDisplay">0%</span>
+      </div>
+      <div class="score-bar-track">
+        <div class="score-bar-fill" id="scoreBar"></div>
+      </div>
+    </div>
+    <div class="recommendation-badge rec-pending" id="recBadge">Awaiting Scores</div>
+  </div>
+
+  <!-- SECTION 1 LABEL -->
+  <div style="font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--f4e-mid)">
+    Section 1 — Scoring & Recommendation
+  </div>
+
+  <!-- SECTION CARDS -->
+  <div id="sectionCards"></div>
+
+  <!-- SECTION 2: DECISION LOG -->
+  <div style="font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--f4e-mid)">
+    Section 2 — Internal Notes & Decision Log
+  </div>
+
+  <div class="section2-card">
+    <div class="section2-header">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <div class="section2-title">Internal Notes & Decision Log</div>
+    </div>
+    <div class="section2-body">
+      <div class="log-row-2">
+        <div class="log-field">
+          <label>Strengths</label>
+          <textarea placeholder="Key strengths of this research proposal…"></textarea>
+        </div>
+        <div class="log-field">
+          <label>Concerns / Gaps</label>
+          <textarea placeholder="Critical gaps or areas requiring revision…"></textarea>
+        </div>
+      </div>
+      <div class="log-field">
+        <label>Conditions for Approval (if applicable)</label>
+        <textarea placeholder="List any conditions that must be met before this research can proceed…"></textarea>
+      </div>
+      <div class="log-row-2">
+        <div class="log-field">
+          <label>Recommended Follow-up Actions</label>
+          <textarea placeholder="Next steps, additional information required, or stakeholders to consult…"></textarea>
+        </div>
+        <div class="log-field">
+          <label>Additional Comments</label>
+          <textarea placeholder="Any other remarks for the record…"></textarea>
+        </div>
+      </div>
+      <div class="log-row-2">
+        <div class="log-field">
+          <label>Reviewed by (Signature / Name)</label>
+          <input type="text" placeholder="Full name of reviewer">
+        </div>
+        <div class="log-field">
+          <label>Review Date</label>
+          <input type="date">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCORE SUMMARY + DECISION -->
+  <div class="decision-block">
+    <div class="decision-left">
+      <div class="decision-label">Final Recommendation</div>
+      <div class="decision-select">
+        <select id="finalDecision" style="font-size:14px;font-weight:600;border-color:var(--f4e-green-light);background:white;padding:10px 14px;border-radius:8px;border-width:1.5px;font-family:'DM Sans',sans-serif;cursor:pointer;outline:none;">
+          <option value="">— Select Decision —</option>
+          <option value="approve">✅ Approve</option>
+          <option value="conditional">⚠️ Conditional Approval</option>
+          <option value="revision">🔄 Major Revision Required</option>
+          <option value="reject">❌ Reject</option>
+        </select>
+      </div>
+    </div>
+    <div class="score-summary-table" id="summaryTable">
+      <table>
+        <thead>
+          <tr><th>Section</th><th style="text-align:center">Score</th></tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="export-bar">
+    <button class="btn btn-secondary" onclick="window.print()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print / Save PDF
+    </button>
+    <button class="btn btn-primary" onclick="exportSummary()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export Summary
+    </button>
+  </div>
+
+</div>
+
+<script>
+const sections = [
+  {
+    num: 1,
+    name: "Strategic Alignment",
+    sub: "Does this research align with organisational priorities?",
+    criteria: [
+      { label: "Strategic Alignment", subs: [] }
+    ]
+  },
+  {
+    num: 2,
+    name: "Relevance & Value",
+    sub: "Will the research generate useful, actionable insights?",
+    criteria: [
+      { label: "Relevance & Value", subs: [
+        "Clarity of research problem",
+        "Evidence gap addressed",
+        "Potential to inform programme design, operational improvements, policy and/or donor reporting"
+      ]}
+    ]
+  },
+  {
+    num: 3,
+    name: "Methodology",
+    sub: "Is the study design sound and credible?",
+    criteria: [
+      { label: "Methodology", subs: [
+        "Study design (RCT, Quasi, Mixed methods)",
+        "Sampling strategy and size justification",
+        "Data collection tools validated",
+        "Analysis plan"
+      ]}
+    ]
+  },
+  {
+    num: 4,
+    name: "Feasibility",
+    sub: "Can this realistically be implemented within our system?",
+    criteria: [
+      { label: "Feasibility", subs: [
+        "Fit within the school calendar and operations",
+        "Workload implications on F4E staff",
+        "Lift on school staff and parents",
+        "Logistical considerations",
+        "Disruption risk to the programme"
+      ]}
+    ]
+  },
+  {
+    num: 5,
+    name: "Ethics",
+    sub: "Does the study have all ethical approvals in place?",
+    criteria: [
+      { label: "Ethics", subs: [
+        "Ethical approvals",
+        "Informed consent and assent procedures",
+        "Child safeguarding",
+        "Data privacy and protection",
+        "Risk mitigation for respondents"
+      ]}
+    ]
+  },
+  {
+    num: 6,
+    name: "Data Integration",
+    sub: "How well does this align with internal data structures?",
+    criteria: [
+      { label: "Data Integration", subs: [
+        "Alignment with MEARL framework",
+        "Data sharing plan",
+        "Opportunities for capacity building of internal teams"
+      ]}
+    ]
+  },
+  {
+    num: 7,
+    name: "Partnership",
+    sub: "Is the partner credible and collaborative?",
+    criteria: [
+      { label: "Partnership", subs: [
+        "Experience of research teams and principal investigators",
+        "Track record in similar studies",
+        "Local context and responsibilities",
+        "Levels of collaboration with internal team"
+      ]}
+    ]
+  },
+  {
+    num: 8,
+    name: "Costs & Resource Implications",
+    sub: "What is the cost implication to F4E?",
+    criteria: [
+      { label: "Costs & Resource Implications", subs: [
+        "Financial cost",
+        "Staff time",
+        "Logistical considerations",
+        "Value for money"
+      ]}
+    ]
+  },
+  {
+    num: 9,
+    name: "Outputs, Dissemination & Use",
+    sub: "Will the findings be useful and accessible?",
+    criteria: [
+      { label: "Outputs, Dissemination & Use", subs: [
+        "Clear deliverables",
+        "Timelines for the outputs",
+        "Dissemination plan",
+        "Data ownership and publication agreements"
+      ]}
+    ]
+  },
+  {
+    num: 10,
+    name: "Risks & Mitigation",
+    sub: "Are risks identified and managed?",
+    criteria: [
+      { label: "Risks & Mitigation", subs: [
+        "Operational risks",
+        "Reputational risks",
+        "Data quality risks",
+        "Mitigation strategies"
+      ]}
+    ]
+  }
+];
+
+const scoreColors = ['','#c0392b','#e67e22','#f1c40f','#27ae60','#1a5c38'];
+const scoredSections = new Array(sections.length).fill(0);
+
+function buildSections() {
+  const container = document.getElementById('sectionCards');
+  sections.forEach((sec, idx) => {
+    const card = document.createElement('div');
+    card.className = 'section-card';
+    card.style.marginBottom = '12px';
+
+    // Header
+    const hdr = document.createElement('div');
+    hdr.className = 'section-header';
+    hdr.innerHTML = `
+      <div class="section-title-group">
+        <div class="section-num">${sec.num}</div>
+        <div>
+          <div class="section-name">${sec.name}</div>
+          <div class="section-sub">${sec.sub}</div>
+        </div>
+      </div>
+      <div class="section-score-chip" id="chip-${idx}">Not scored</div>
+      <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+    `;
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'section-body open';
+
+    // Build rows
+    sec.criteria.forEach((crit, cIdx) => {
+      const row = document.createElement('div');
+      row.className = 'score-row';
+
+      // Label
+      const labelDiv = document.createElement('div');
+      labelDiv.innerHTML = `<div class="criterion-label">${crit.label}</div>`;
+      if (crit.subs.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'criterion-sub';
+        crit.subs.forEach(s => {
+          const li = document.createElement('li');
+          li.textContent = s;
+          ul.appendChild(li);
+        });
+        labelDiv.appendChild(ul);
+      }
+
+      // Stars
+      const starsDiv = document.createElement('div');
+      starsDiv.className = 'star-scorer';
+      const rowId = `score-${idx}-${cIdx}`;
+      for (let v = 1; v <= 5; v++) {
+        const btn = document.createElement('button');
+        btn.textContent = '★';
+        btn.dataset.value = v;
+        btn.dataset.rowId = rowId;
+        btn.addEventListener('mouseenter', function() {
+          highlightStars(starsDiv, v);
+        });
+        btn.addEventListener('mouseleave', function() {
+          const cur = parseInt(starsDiv.dataset.current || 0);
+          highlightStars(starsDiv, cur, true);
+        });
+        btn.addEventListener('click', function() {
+          starsDiv.dataset.current = v;
+          highlightStars(starsDiv, v, true);
+          scoredSections[idx] = v;
+          updateChip(idx, v);
+          updateTotal();
+          updateSummaryTable();
+        });
+        starsDiv.appendChild(btn);
+      }
+      starsDiv.dataset.current = 0;
+
+      // Notes
+      const notesDiv = document.createElement('div');
+      notesDiv.className = 'notes-col';
+      notesDiv.innerHTML = `<textarea placeholder="Add notes…"></textarea>`;
+
+      row.appendChild(labelDiv);
+      row.appendChild(starsDiv);
+      row.appendChild(notesDiv);
+      body.appendChild(row);
+    });
+
+    // Toggle
+    const chevron = hdr.querySelector('.chevron');
+    hdr.addEventListener('click', () => {
+      body.classList.toggle('open');
+      chevron.classList.toggle('open');
+    });
+
+    card.appendChild(hdr);
+    card.appendChild(body);
+    container.appendChild(card);
+  });
+
+  buildSummaryTable();
+}
+
+function highlightStars(container, upTo, lock = false) {
+  const btns = container.querySelectorAll('button');
+  btns.forEach((btn, i) => {
+    btn.classList.remove('active', 'hover-active');
+    if (i < upTo) {
+      btn.classList.add(lock ? 'active' : 'hover-active');
+    }
+  });
+}
+
+function updateChip(idx, val) {
+  const chip = document.getElementById(`chip-${idx}`);
+  if (!val) {
+    chip.textContent = 'Not scored';
+    chip.className = 'section-score-chip';
+    return;
+  }
+  chip.textContent = `${val} / 5`;
+  chip.className = 'section-score-chip chip-scored';
+  chip.style.color = scoreColors[val];
+  chip.style.borderColor = scoreColors[val];
+}
+
+function updateTotal() {
+  const total = scoredSections.reduce((a, b) => a + b, 0);
+  const max = 50;
+  const pct = Math.round((total / max) * 100);
+
+  document.getElementById('totalDisplay').textContent = total;
+  document.getElementById('pctDisplay').textContent = pct + '%';
+
+  const bar = document.getElementById('scoreBar');
+  bar.style.width = pct + '%';
+
+  let color = '#e74c3c';
+  if (pct >= 80) color = '#1a5c38';
+  else if (pct >= 60) color = '#27ae60';
+  else if (pct >= 40) color = '#c9a227';
+  else if (pct >= 20) color = '#e67e22';
+  bar.style.background = color;
+
+  const badge = document.getElementById('recBadge');
+  const scored = scoredSections.filter(s => s > 0).length;
+  if (scored === 0) {
+    badge.className = 'recommendation-badge rec-pending';
+    badge.textContent = 'Awaiting Scores';
+  } else if (pct >= 80) {
+    badge.className = 'recommendation-badge rec-approve';
+    badge.textContent = '✅ Recommended: Approve';
+  } else if (pct >= 65) {
+    badge.className = 'recommendation-badge rec-conditional';
+    badge.textContent = '⚠️ Conditional Approval';
+  } else if (pct >= 40) {
+    badge.className = 'recommendation-badge rec-revision';
+    badge.textContent = '🔄 Major Revision Required';
+  } else {
+    badge.className = 'recommendation-badge rec-reject';
+    badge.textContent = '❌ Recommend: Reject';
+  }
+}
+
+function buildSummaryTable() {
+  const tbody = document.getElementById('summaryBody');
+  tbody.innerHTML = '';
+  sections.forEach((sec, idx) => {
+    const tr = document.createElement('tr');
+    tr.id = `summary-row-${idx}`;
+    tr.innerHTML = `
+      <td>${sec.name}</td>
+      <td class="score-cell" id="summary-score-${idx}">—</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  // Total row
+  const totalTr = document.createElement('tr');
+  totalTr.style.fontWeight = '700';
+  totalTr.style.background = 'var(--f4e-green-pale)';
+  totalTr.innerHTML = `<td>Total</td><td class="score-cell" id="summary-total">0 / 50</td>`;
+  tbody.appendChild(totalTr);
+}
+
+function updateSummaryTable() {
+  sections.forEach((_, idx) => {
+    const cell = document.getElementById(`summary-score-${idx}`);
+    const v = scoredSections[idx];
+    if (v) {
+      cell.innerHTML = `<span class="score-dot" style="background:${scoreColors[v]}"></span>${v}`;
+    } else {
+      cell.textContent = '—';
+    }
+  });
+  const total = scoredSections.reduce((a, b) => a + b, 0);
+  document.getElementById('summary-total').textContent = `${total} / 50`;
+}
+
+function exportSummary() {
+  const title = document.getElementById('studyTitle').value || '[No title]';
+  const partner = document.getElementById('partnerName').value || '[No partner]';
+  const reviewer = document.getElementById('reviewerName').value || '[No reviewer]';
+  const date = document.getElementById('reviewDate').value || new Date().toISOString().slice(0,10);
+  const total = scoredSections.reduce((a,b)=>a+b,0);
+  const pct = Math.round((total/50)*100);
+
+  let lines = [
+    'FOOD4EDUCATION — EXTERNAL RESEARCH SCORING SUMMARY',
+    '====================================================',
+    `Study: ${title}`,
+    `Partner / PI: ${partner}`,
+    `Reviewer: ${reviewer}`,
+    `Date: ${date}`,
+    '',
+    'SECTION SCORES',
+    '--------------',
+  ];
+  sections.forEach((sec, idx) => {
+    const v = scoredSections[idx];
+    lines.push(`${sec.num}. ${sec.name}: ${v ? v + '/5' : 'Not scored'}`);
+  });
+  lines.push('');
+  lines.push(`TOTAL SCORE: ${total}/50 (${pct}%)`);
+
+  const blob = new Blob([lines.join('\n')], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `F4E_Research_Score_${title.replace(/\s+/g,'_').slice(0,30)}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Set today's date
+document.getElementById('reviewDate').value = new Date().toISOString().slice(0,10);
+buildSections();
+</script>
+</body>
+</html>
